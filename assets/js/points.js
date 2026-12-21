@@ -48,8 +48,25 @@ $(function () {
         $arrow.toggleClass("is-visible", isLast).attr("tabindex", isLast ? 0 : -1);
     }
 
+    // only the video on screen plays: the active one preloads (auto), the others stay paused (none)
+    var $videos = $(".puja-swiper video");
+
+    function playActiveVideo(index) {
+        $videos.each(function (n) {
+            if (n === index) {
+                this.preload = "auto";
+                var playing = this.play();
+                if (playing && playing.catch) { playing.catch(function () {}); }
+            } else {
+                this.pause();
+                this.preload = "none";
+            }
+        });
+    }
+
     showText(startIndex);
     showArrow(startIndex);
+    playActiveVideo(startIndex);
 
     new Swiper(".puja-swiper", {
         direction: "horizontal",
@@ -82,6 +99,7 @@ $(function () {
             slideChange: function (swiper) {
                 showText(swiper.activeIndex);
                 showArrow(swiper.activeIndex);
+                playActiveVideo(swiper.activeIndex);
                 history.replaceState(null, "", "#" + (swiper.activeIndex + 1));
             },
         },
